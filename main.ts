@@ -1,13 +1,23 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { writeFileSync, mkdirSync } from "node:fs";
+import path from "node:path";
 
-const line =
-  "My AI assistant turned 'we need milk' into a shared list, a calendar invite, and a follow-up titled 'Milk: Next Steps.'";
+const fragments: string[] = [
+  "My AI assistant turned 'we need milk' ",
+  "into a shared list, a calendar invite, ",
+  "and a follow-up titled 'Milk: Next Steps.'",
+];
 
-if (line.trim().length === 0 || [...line].length > 140) {
-  throw new Error("Entry must be 1 to 140 characters and not only whitespace.");
+const joke: string = fragments.join("");
+const visibleLength: number = Array.from(joke).length;
+
+if (joke.trim() === "" || visibleLength < 1 || visibleLength > 140) {
+  throw new Error(`Entry needs 1-140 characters, got ${visibleLength}`);
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? import.meta.dirname;
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n", "utf8");
+const targetDirectory: string =
+  process.env.MAKEFUN_OUTPUT_DIR ?? import.meta.dirname;
+
+mkdirSync(targetDirectory, { recursive: true });
+
+const destination: string = path.join(targetDirectory, "entry.txt");
+writeFileSync(destination, `${joke}\n`, { encoding: "utf8" });
